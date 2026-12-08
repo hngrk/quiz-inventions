@@ -1,0 +1,329 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}</style>
+<title>Inventions égyptiennes ou internationales ?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: une seule colonne centrée, une carte de question à la fois, cartouche pour le nom de l'invention. */
+:root {
+  --bg: #EEF3F4;
+  --surface: #FFFFFF;
+  --fg: #10272E;
+  --muted: #51666D;
+  --line: #D3DEE1;
+  --egy: #9A6300;
+  --egy-soft: #FBF0D9;
+  --int: #2450B8;
+  --int-soft: #E4ECFB;
+  --ok: #1B7F4B;
+  --ok-soft: #DDF3E6;
+  --bad: #B3321F;
+  --bad-soft: #FBE4DF;
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1A1F; --surface: #13262C; --fg: #E6EFF1; --muted: #9DB1B7; --line: #274149;
+    --egy: #F0B84A; --egy-soft: #3A2E12; --int: #8FB0FF; --int-soft: #17264A;
+    --ok: #5FD39A; --ok-soft: #12352A; --bad: #FF8E7A; --bad-soft: #3E1B15;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1A1F; --surface: #13262C; --fg: #E6EFF1; --muted: #9DB1B7; --line: #274149;
+  --egy: #F0B84A; --egy-soft: #3A2E12; --int: #8FB0FF; --int-soft: #17264A;
+  --ok: #5FD39A; --ok-soft: #12352A; --bad: #FF8E7A; --bad-soft: #3E1B15;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+header { display: flex; flex-direction: column; gap: 8px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 .egy { color: var(--egy); }
+h1 .int { color: var(--int); }
+.intro { margin: 0; color: var(--muted); max-width: 52ch; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.meta { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.meta strong { color: var(--fg); font-weight: 600; }
+.bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--fg); border-radius: 999px; transition: width .35s ease; }
+
+.ask { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.ctx { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.cartouche { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.35rem, 5vw, 1.8rem); line-height: 1.2; padding: 12px 26px; border: 2px solid var(--fg); border-radius: 999px; text-wrap: balance; position: relative; }
+.cartouche::after { content: ""; position: absolute; right: 12px; top: 50%; width: 2px; height: 56%; transform: translateY(-50%); background: var(--fg); border-radius: 2px; }
+.cartouche { padding-right: 34px; }
+.q { margin: 0; font-size: 15px; color: var(--muted); }
+
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 440px) { .choices { grid-template-columns: 1fr; } }
+.choice { font: inherit; font-weight: 600; font-size: 16px; text-align: left; padding: 14px 16px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.choice small { font-weight: 400; font-size: 13px; color: var(--muted); }
+.choice[data-k="egy"] { border-color: var(--egy); background: var(--egy-soft); }
+.choice[data-k="int"] { border-color: var(--int); background: var(--int-soft); }
+.choice[data-k="egy"] b { color: var(--egy); }
+.choice[data-k="int"] b { color: var(--int); }
+.choice:hover:not(:disabled) { filter: brightness(.97); }
+.choice:focus-visible, .btn:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.choice:disabled { cursor: default; opacity: .55; }
+.choice.picked { opacity: 1; box-shadow: 0 0 0 2px var(--fg) inset; }
+
+.result { border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.result.ok { background: var(--ok-soft); }
+.result.bad { background: var(--bad-soft); }
+.result h2 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; }
+.result.ok h2 { color: var(--ok); }
+.result.bad h2 { color: var(--bad); }
+.result p { margin: 0; }
+.btn { font: inherit; font-weight: 600; padding: 12px 22px; border-radius: 10px; border: 2px solid var(--fg); background: var(--fg); color: var(--bg); cursor: pointer; align-self: flex-start; }
+.btn:hover { filter: opacity(.9); }
+
+.score-big { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 12vw, 4rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.score-big span { color: var(--muted); font-size: .5em; }
+.verdict { margin: 0; font-size: 1.05rem; }
+.recap { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.recap li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.recap .name { min-width: 0; }
+.recap .tag { flex: none; font-size: 13px; font-weight: 600; }
+.recap .tag.ok { color: var(--ok); }
+.recap .tag.bad { color: var(--bad); }
+.recap .origin { display: block; font-size: 13px; color: var(--muted); }
+footer { font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+</style>
+
+<main class="wrap">
+  <header>
+    <span class="eyebrow">Quiz · 12 questions</span>
+    <h1>Inventions <span class="egy">égyptiennes</span> ou <span class="int">internationales</span> ?</h1>
+    <p class="intro">Pour chaque invention ou découverte, dis si elle vient d'Égypte ou d'ailleurs. Tu verras la réponse et l'explication après chaque choix. Chaque partie tire 12 questions au hasard parmi <span id="total">33</span>, donc ton quiz ne ressemble presque jamais à celui d'un autre.</p>
+  </header>
+  <section id="game" class="card" aria-live="polite"></section>
+  <footer>Les dates anciennes sont approximatives.</footer>
+</main>
+
+<script>
+(function () {
+  var QUESTIONS = [
+    { name: "Le papyrus", ctx: "Écriture", a: "egy", origin: "Égypte",
+      why: "Fabriqué à partir de tiges de la plante du même nom qui poussait le long du Nil, il sert de support d'écriture dès environ 3000 av. J.-C." },
+    { name: "Le papier (fibres végétales broyées)", ctx: "Écriture", a: "int", origin: "Chine",
+      why: "Le papier est attribué à Cai Lun, en Chine, vers 105 apr. J.-C. On le confond souvent avec le papyrus, qui est une autre invention." },
+    { name: "Le téléphone", ctx: "Communication", a: "int", origin: "États-Unis",
+      why: "Alexander Graham Bell obtient son brevet en 1876." },
+    { name: "La division du jour en 24 heures", ctx: "Mesure du temps", a: "egy", origin: "Égypte",
+      why: "Les Égyptiens partageaient le jour et la nuit en 12 parties chacun, repérées grâce au lever de certaines étoiles, les décans." },
+    { name: "L'imprimerie à caractères mobiles en Europe", ctx: "Livres", a: "int", origin: "Allemagne",
+      why: "Johannes Gutenberg met au point sa presse à Mayence, vers 1450." },
+    { name: "La clepsydre (horloge à eau)", ctx: "Mesure du temps", a: "egy", origin: "Égypte",
+      why: "Le plus ancien exemplaire connu a été trouvé à Karnak. Il date du XIVe siècle av. J.-C. environ." },
+    { name: "La boussole", ctx: "Navigation", a: "int", origin: "Chine",
+      why: "Les premières boussoles magnétiques apparaissent en Chine, d'abord pour l'orientation, puis pour la navigation en mer." },
+    { name: "Le calendrier civil de 365 jours", ctx: "Mesure du temps", a: "egy", origin: "Égypte",
+      why: "Douze mois de 30 jours, plus 5 jours ajoutés en fin d'année. Ce calendrier a inspiré le calendrier julien, puis le nôtre." },
+    { name: "La pénicilline", ctx: "Médecine", a: "int", origin: "Royaume-Uni",
+      why: "Alexander Fleming observe l'effet antibactérien de la moisissure Penicillium à Londres, en 1928." },
+    { name: "Le dentifrice", ctx: "Hygiène", a: "egy", origin: "Égypte",
+      why: "La plus ancienne recette connue est écrite sur un papyrus égyptien du IVe siècle apr. J.-C. Elle mêle sel, menthe, iris et poivre." },
+    { name: "La femtochimie", ctx: "Chimie", a: "egy", origin: "Égypte",
+      why: "Ahmed Zewail, né à Damanhour, a reçu le prix Nobel de chimie 1999 pour avoir observé des réactions chimiques à l'échelle de la femtoseconde." },
+    { name: "La roue", ctx: "Transport", a: "int", origin: "Mésopotamie",
+      why: "Les plus anciennes roues connues viennent de Mésopotamie, vers 3500 av. J.-C. Elles servaient d'abord à tourner la poterie." }
+  ];
+  var MORE = [
+    { name: "Le bateau à voile", ctx: "Navigation", a: "egy", origin: "Égypte",
+      why: "Les plus anciennes représentations de bateaux à voile viennent d'Égypte, sur des poteries décorées, vers 3200 av. J.-C." },
+    { name: "Le premier traité de chirurgie", ctx: "Médecine", a: "egy", origin: "Égypte",
+      why: "Le papyrus Edwin Smith, vers 1600 av. J.-C., décrit des blessures et leur traitement de façon méthodique, cas par cas." },
+    { name: "La première grande construction en pierre taillée", ctx: "Architecture", a: "egy", origin: "Égypte",
+      why: "La pyramide à degrés de Djéser, à Saqqarah, vers 2650 av. J.-C., est attribuée à l'architecte Imhotep." },
+    { name: "Les fractions égyptiennes", ctx: "Mathématiques", a: "egy", origin: "Égypte",
+      why: "Le papyrus Rhind, vers 1550 av. J.-C., montre un système où presque toute fraction s'écrit comme une somme de fractions de numérateur 1." },
+    { name: "La coudée royale", ctx: "Mesure", a: "egy", origin: "Égypte",
+      why: "Cette unité de longueur d'environ 52 cm, divisée en 7 paumes, servait à bâtir temples et pyramides." },
+    { name: "Le nilomètre", ctx: "Eau", a: "egy", origin: "Égypte",
+      why: "Des échelles graduées servaient à mesurer la hauteur de la crue du Nil, ce qui permettait de prévoir la récolte et l'impôt." },
+    { name: "Le World Wide Web", ctx: "Informatique", a: "int", origin: "Suisse",
+      why: "Tim Berners-Lee propose le Web au CERN, en 1989. Il ne faut pas le confondre avec Internet, qui est plus ancien." },
+    { name: "La poudre à canon", ctx: "Chimie", a: "int", origin: "Chine",
+      why: "Elle est mise au point par des alchimistes chinois, vers le IXe siècle." },
+    { name: "La pasteurisation", ctx: "Alimentation", a: "int", origin: "France",
+      why: "Louis Pasteur met au point ce chauffage qui détruit les microbes des boissons, dans les années 1860." },
+    { name: "Le zéro comme nombre", ctx: "Mathématiques", a: "int", origin: "Inde",
+      why: "Le mathématicien Brahmagupta en donne les règles de calcul en 628." },
+    { name: "Les échecs", ctx: "Jeux", a: "int", origin: "Inde",
+      why: "Leur ancêtre, le chaturanga, apparaît en Inde vers le VIe siècle." },
+    { name: "L'algèbre", ctx: "Mathématiques", a: "int", origin: "Irak",
+      why: "Le mot vient du titre d'un ouvrage d'al-Khwarizmi, écrit à Bagdad vers 820." },
+    { name: "L'ampoule électrique à incandescence", ctx: "Énergie", a: "int", origin: "Royaume-Uni et États-Unis",
+      why: "Joseph Swan et Thomas Edison en présentent chacun une version utilisable, vers 1879." },
+    { name: "L'avion à moteur", ctx: "Transport", a: "int", origin: "États-Unis",
+      why: "Les frères Wright réalisent le premier vol motorisé et contrôlé en 1903, en Caroline du Nord." },
+    { name: "La photographie", ctx: "Image", a: "int", origin: "France",
+      why: "Nicéphore Niépce obtient la plus ancienne image photographique conservée, vers 1826." },
+    { name: "La pile électrique", ctx: "Énergie", a: "int", origin: "Italie",
+      why: "Alessandro Volta présente la sienne en 1800." },
+    { name: "Le stéthoscope", ctx: "Médecine", a: "int", origin: "France",
+      why: "René Laennec l'invente en 1816 pour écouter le cœur et les poumons." },
+    { name: "Le premier vaccin", ctx: "Médecine", a: "int", origin: "Royaume-Uni",
+      why: "Edward Jenner met au point le vaccin contre la variole en 1796." },
+    { name: "Le microscope", ctx: "Science", a: "int", origin: "Pays-Bas",
+      why: "Les premiers microscopes à lentilles apparaissent aux Pays-Bas, à la fin du XVIe siècle." },
+    { name: "Le cinéma", ctx: "Image", a: "int", origin: "France",
+      why: "Les frères Lumière organisent la première projection publique payante à Paris, en 1895." },
+    { name: "La semaine de sept jours", ctx: "Mesure du temps", a: "int", origin: "Mésopotamie",
+      why: "Elle est généralement attribuée aux Babyloniens, qui rythmaient le temps sur les phases de la Lune." }
+  ];
+  var ALL = QUESTIONS.concat(MORE);
+  var PER_SIDE = 6;
+  var seen = {};
+  var LABEL = { egy: "Égyptienne", int: "Internationale" };
+
+  var game = document.getElementById("game");
+  var tot = document.getElementById("total");
+  if (tot) tot.textContent = ALL.length;
+  var order, i, score, answers;
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var k = a.length - 1; k > 0; k--) {
+      var j = Math.floor(Math.random() * (k + 1));
+      var t = a[k]; a[k] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function pick(k) {
+    var pool = ALL.filter(function (q) { return q.a === k; });
+    var fresh = shuffle(pool.filter(function (q) { return !seen[q.name]; }));
+    var used = shuffle(pool.filter(function (q) { return seen[q.name]; }));
+    var chosen = fresh.concat(used).slice(0, PER_SIDE);
+    chosen.forEach(function (q) { seen[q.name] = true; });
+    return chosen;
+  }
+  function draw() { return shuffle(pick("egy").concat(pick("int"))); }
+
+  function start() {
+    order = draw();
+    i = 0; score = 0; answers = [];
+    showQuestion();
+  }
+
+  function showQuestion() {
+    var q = order[i];
+    game.innerHTML = "";
+
+    var meta = el("div", "meta");
+    var left = el("span"); left.innerHTML = "Question <strong>" + (i + 1) + "</strong> sur " + order.length;
+    var right = el("span"); right.innerHTML = "Score : <strong>" + score + "</strong>";
+    meta.appendChild(left); meta.appendChild(right);
+
+    var bar = el("div", "bar");
+    var fill = el("span"); fill.style.width = (i / order.length * 100) + "%";
+    bar.appendChild(fill);
+    requestAnimationFrame(function () { fill.style.width = ((i + 1) / order.length * 100) + "%"; });
+
+    var ask = el("div", "ask");
+    ask.appendChild(el("span", "ctx", q.ctx));
+    ask.appendChild(el("div", "cartouche", q.name));
+    ask.appendChild(el("p", "q", "D'où vient cette invention ?"));
+
+    var choices = el("div", "choices");
+    ["egy", "int"].forEach(function (k) {
+      var b = el("button", "choice");
+      b.type = "button";
+      b.setAttribute("data-k", k);
+      var main = el("b", null, LABEL[k]);
+      var sub = el("small", null, k === "egy" ? "Née en Égypte" : "Née ailleurs dans le monde");
+      b.appendChild(main); b.appendChild(sub);
+      b.addEventListener("click", function () { answer(k, choices, b); });
+      choices.appendChild(b);
+    });
+
+    game.appendChild(meta); game.appendChild(bar); game.appendChild(ask); game.appendChild(choices);
+  }
+
+  function answer(k, choices, btn) {
+    var q = order[i];
+    var good = k === q.a;
+    if (good) score++;
+    answers.push({ q: q, good: good });
+
+    Array.prototype.forEach.call(choices.children, function (b) { b.disabled = true; });
+    btn.classList.add("picked");
+
+    var res = el("div", "result " + (good ? "ok" : "bad"));
+    res.appendChild(el("h2", null, good ? "Bonne réponse" : "Raté"));
+    var p = el("p");
+    p.innerHTML = "<strong>" + q.origin + ".</strong> ";
+    p.appendChild(document.createTextNode(q.why));
+    res.appendChild(p);
+
+    var last = i === order.length - 1;
+    var next = el("button", "btn", last ? "Voir mon score" : "Question suivante");
+    next.type = "button";
+    next.addEventListener("click", function () { if (last) showEnd(); else { i++; showQuestion(); } });
+
+    game.appendChild(res);
+    game.appendChild(next);
+    next.focus({ preventScroll: false });
+  }
+
+  function verdict(s, n) {
+    var r = s / n;
+    if (r === 1) return "Sans faute. Tu connais tes pharaons et tes inventeurs.";
+    if (r >= 0.75) return "Très bien joué. Il ne manquait pas grand-chose.";
+    if (r >= 0.5) return "Pas mal. Quelques surprises t'ont échappé.";
+    return "Il y avait de quoi se tromper. Retente ta chance.";
+  }
+
+  function showEnd() {
+    game.innerHTML = "";
+    var n = order.length;
+    var big = el("div", "score-big"); big.innerHTML = score + " <span>/ " + n + "</span>";
+    game.appendChild(el("span", "ctx", "Résultat"));
+    game.appendChild(big);
+    game.appendChild(el("p", "verdict", verdict(score, n)));
+
+    var list = el("ul", "recap");
+    answers.forEach(function (a) {
+      var li = el("li");
+      var nm = el("span", "name", a.q.name);
+      var og = el("span", "origin", a.q.origin);
+      nm.appendChild(og);
+      li.appendChild(nm);
+      li.appendChild(el("span", "tag " + (a.good ? "ok" : "bad"), a.good ? "Juste" : "Raté"));
+      list.appendChild(li);
+    });
+    game.appendChild(list);
+
+    var again = el("button", "btn", "Rejouer");
+    again.type = "button";
+    again.addEventListener("click", start);
+    game.appendChild(again);
+  }
+
+  start();
+})();
+</script>
+
+</html>
